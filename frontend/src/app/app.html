@@ -1,0 +1,21 @@
+@if (auth.utilisateur(); as u) {
+  <div class="moderne coquille">
+    <aside class="lateral">
+      <div class="marque"><span class="logo"><app-icone nom="etudiants" /></span> StageHub</div>
+      @for (m of menu; track m.lien) { @if (m.roles.includes(u.role)) {
+        <a class="lien" [routerLink]="m.lien" routerLinkActive="actif"><app-icone [nom]="m.icone" /> {{ m.label }}</a>
+      } }
+      <div class="bas">
+        <span class="avatar">{{ u.username.slice(0, 2).toUpperCase() }}</span>
+        <span class="compte">{{ u.username }}</span>
+        <button type="button" (click)="auth.deconnecter()" title="Déconnexion" aria-label="Déconnexion">
+          <app-icone nom="sortie" />
+        </button>
+      </div>
+    </aside>
+    <main class="contenu"><router-outlet /></main>
+  </div>
+} @else {
+  <router-outlet />
+}
+@if (toast.message()) { <div class="moderne-toast toast-ok" role="status">{{ toast.message() }}</div> }

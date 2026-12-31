@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout}">
+<body>
+<div layout:fragment="contenu">
+<h2>Stage</h2>
+<form method="post" th:action="@{/admin/stages}" th:object="${stage}">
+	<input type="hidden" th:field="*{id}">
+	<div class="form-group"><label>Sujet</label>
+		<input type="text" class="form-control" th:field="*{sujet}">
+		<span class="text-danger" th:errors="*{sujet}"></span></div>
+	<div class="form-group"><label>Date de début</label>
+		<input type="date" class="form-control" th:field="*{dateDebut}">
+		<span class="text-danger" th:errors="*{dateDebut}"></span></div>
+	<div class="form-group"><label>Date de fin</label>
+		<input type="date" class="form-control" th:field="*{dateFin}">
+		<span class="text-danger" th:errors="*{dateFin}"></span></div>
+	<div class="form-group"><label>Étudiant</label>
+		<select class="form-control" th:field="*{etudiant}"><option value="">-- choisir --</option><option th:each="o : ${etudiants}" th:value="${o.id}" th:text="${o.nomComplet}"></option></select>
+		<span class="text-danger" th:errors="*{etudiant}"></span></div>
+	<div class="form-group"><label>Entreprise</label>
+		<select class="form-control" th:field="*{entreprise}"><option value="">-- choisir --</option><option th:each="o : ${entreprises}" th:value="${o.id}" th:text="${o.nom}"></option></select>
+		<span class="text-danger" th:errors="*{entreprise}"></span></div>
+	<div class="form-group"><label>Enseignant encadrant</label>
+		<select class="form-control" th:field="*{enseignant}"><option value="">-- choisir --</option><option th:each="o : ${enseignants}" th:value="${o.id}" th:text="${o.nomComplet}"></option></select>
+		<span class="text-danger" th:errors="*{enseignant}"></span></div>
+	<div class="form-group"><label>Statut</label>
+		<select class="form-control" th:field="*{statut}"><option th:each="o : ${statuts}" th:value="${o}" th:text="${o}"></option></select>
+		<span class="text-danger" th:errors="*{statut}"></span></div>
+	<button class="btn btn-primary">Enregistrer</button>
+	<a class="btn btn-default" th:href="@{/}">Annuler</a>
+</form>
+</div>
+</body>
+</html>

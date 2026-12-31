@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout}">
+<body>
+<div layout:fragment="contenu">
+<h2>Stages</h2>
+<a class="btn btn-primary" sec:authorize="hasRole('ADMIN')" th:href="@{/admin/stages/nouveau}">Nouveau stage</a>
+<p th:if="${stages.isEmpty()}">Aucun stage.</p>
+<table class="table table-striped">
+	<tr><th>Sujet</th><th>Étudiant</th><th>Entreprise</th><th>Encadrant</th><th>Statut</th><th>Actions</th></tr>
+	<tr th:each="s : ${stages}">
+		<td th:text="${s.sujet}"></td>
+		<td th:text="${s.etudiant.nomComplet}"></td>
+		<td th:text="${s.entreprise.nom}"></td>
+		<td th:text="${s.enseignant != null ? s.enseignant.nomComplet : 'Non affecté'}"></td>
+		<td><span class="badge-statut" th:classappend="${s.statut}" th:text="${s.statut}"></span></td>
+		<td>
+			<a class="btn btn-info btn-xs" th:href="@{/stages/{id}(id=${s.id})}">Suivi</a>
+			<span sec:authorize="hasRole('ADMIN')">
+				<a class="btn btn-default btn-xs" th:href="@{/admin/stages/{id}(id=${s.id})}">Modifier / Affecter</a>
+				<form style="display:inline" method="post" th:action="@{/admin/stages/{id}/supprimer(id=${s.id})}"
+					onsubmit="return confirm('Supprimer ce stage ?')"><button class="btn btn-danger btn-xs">Supprimer</button></form>
+			</span>
+		</td>
+	</tr>
+</table>
+</div>
+</body>
+</html>

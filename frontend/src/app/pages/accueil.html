@@ -1,0 +1,109 @@
+@if (erreur) { <div class="alert alert-danger">{{ erreur }}</div> }
+
+@if (charge && auth.a('ENSEIGNANT')) {
+  <section class="heros">
+    <div>
+      <h2>Bonjour {{ nom }} 👋</h2>
+      <p>
+        @if (aValider.length) { {{ aValider.length }} étape(s) en attente de votre validation. }
+        @else { Aucune étape en attente : tout est à jour. }
+      </p>
+    </div>
+  </section>
+
+  <div class="indicateurs">
+    @for (c of cartes; track c.label; let i = $index) {
+      <div class="carte indicateur" [style.--teinte]="c.teinte" [style.animation-delay.ms]="i * 80">
+        <span class="picto"><app-icone [nom]="c.icone" /></span>
+        <strong>{{ c.valeur }}</strong><span class="sous-titre">{{ c.label }}</span>
+      </div>
+    }
+  </div>
+
+  <h3>Mes étudiants</h3>
+  <div class="fiches">
+    @for (s of suivis; track s.stage.id; let i = $index) {
+      <a class="carte fiche" [routerLink]="['/stages', s.stage.id]" [style.animation-delay.ms]="i * 70">
+        <span class="fiche-haut">
+          <span class="avatar grand" [style.background]="teinte(s.stage.etudiant)">{{ initiales(s.stage.etudiant) }}</span>
+          <span><b>{{ s.stage.etudiant }}</b><small>{{ s.stage.entreprise }}</small></span>
+          <span class="badge-statut {{ s.stage.statut }}">{{ libelles[s.stage.statut] }}</span>
+        </span>
+        <span class="fiche-sujet">{{ s.stage.sujet }}</span>
+        <span class="progres"><span class="piste"><span [style.width.%]="s.avancement"></span></span>{{ s.avancement }} %</span>
+      </a>
+    } @empty { <p class="carte vide-bloc">Aucun étudiant ne vous est encore affecté.</p> }
+  </div>
+
+  <div class="grille">
+    <section class="carte bloc">
+      <h3>Étapes à valider</h3>
+      @for (x of aValider; track x.etape.id) {
+        <div class="rang">
+          <span><b>{{ x.etape.titre }}</b><small>{{ x.stage.etudiant }} · {{ x.etape.avancement }} %</small></span>
+          <button class="btn btn-success btn-xs" (click)="valider(x.etape)" [attr.aria-label]="'Valider ' + x.etape.titre">Valider</button>
+        </div>
+      } @empty { <p class="sous-titre">Rien à valider.</p> }
+    </section>
+    <section class="carte bloc">
+      <h3>Prochaines réunions</h3>
+      @for (x of prochaines; track x.reunion.id) {
+        <a class="rang" [routerLink]="['/stages', x.stage.id]" [queryParams]="{ onglet: 'reunions' }">
+          <span class="jour"><b>{{ x.reunion.date | date: 'dd' }}</b>{{ x.reunion.date | date: 'MM/yy' }}</span>
+          <span class="etire"><b>{{ x.reunion.objet }}</b><small>{{ x.stage.etudiant }}</small></span>
+        </a>
+      } @empty { <p class="sous-titre">Aucune réunion prévue. Planifiez-en une depuis la fiche d'un étudiant.</p> }
+    </section>
+  </div>
+}
+
+@if (charge && auth.a('ETUDIANT')) {
+  @for (s of suivis; track s.stage.id) {
+    <section class="heros">
+      <div>
+        <h2>Bonjour {{ nom }} 👋</h2>
+        <p class="heros-sujet">{{ s.stage.sujet }}</p>
+        <p>{{ s.stage.entreprise }} · Encadrant : {{ s.stage.enseignant ?? 'pas encore affecté' }}</p>
+        <div class="periode">
+          <div class="piste"><span [style.width.%]="temps(s.stage)"></span></div>
+          <span>{{ s.stage.dateDebut | date: 'dd/MM/yyyy' }}</span><span>{{ temps(s.stage) }} % du temps écoulé</span><span>{{ s.stage.dateFin | date: 'dd/MM/yyyy' }}</span>
+        </div>
+        <a class="btn" [routerLink]="['/stages', s.stage.id]">Ouvrir mon suivi</a>
+      </div>
+      <div class="jauge" [style.--p]="s.avancement"><span>{{ s.avancement }} %<small>avancement</small></span></div>
+    </section>
+
+    <div class="indicateurs">
+      @for (c of raccourcis(s); track c.onglet; let i = $index) {
+        <a class="carte indicateur" [routerLink]="['/stages', s.stage.id]" [queryParams]="{ onglet: c.onglet }"
+          [style.--teinte]="c.teinte" [style.animation-delay.ms]="i * 80">
+          <span class="picto"><app-icone [nom]="c.icone" /></span>
+          <strong>{{ c.valeur }}</strong><span class="sous-titre">{{ c.label }}</span>
+        </a>
+      }
+    </div>
+
+    <div class="grille">
+      <section class="carte bloc">
+        <h3>Prochaine réunion</h3>
+        @if (prochaine(s); as r) {
+          <div class="rang">
+            <span class="jour"><b>{{ r.date | date: 'dd' }}</b>{{ r.date | date: 'MM/yy' }}</span>
+            <span class="etire"><b>{{ r.objet }}</b><small>avec {{ s.stage.enseignant }}</small></span>
+          </div>
+        } @else { <p class="sous-titre">Aucune réunion prévue.</p> }
+      </section>
+      <section class="carte bloc">
+        <h3>Dernier retour de l'encadrant</h3>
+        @if (derniere(s); as o) {
+          <blockquote class="avis {{ o.type }}">{{ o.contenu }}
+            <small>{{ o.type === 'OBSERVATION' ? 'Observation' : 'Recommandation' }} du {{ o.date | date: 'dd/MM/yyyy' }}</small></blockquote>
+        } @else { <p class="sous-titre">Aucune observation pour le moment.</p> }
+      </section>
+    </div>
+  } @empty {
+    @if (!erreur) {
+      <section class="heros"><div><h2>Bienvenue 👋</h2><p>Aucun stage n'est encore enregistré pour vous. L'administrateur doit d'abord le créer.</p></div></section>
+    }
+  }
+}

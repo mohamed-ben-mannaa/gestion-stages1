@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout}">
+<body>
+<div layout:fragment="contenu">
+<h2 th:text="${stage.sujet}"></h2>
+<p><b>Étudiant :</b> <span th:text="${stage.etudiant.nomComplet}"></span> |
+   <b>Entreprise :</b> <span th:text="${stage.entreprise.nom}"></span> |
+   <b>Encadrant :</b> <span th:text="${stage.enseignant != null ? stage.enseignant.nomComplet : 'Non affecté'}"></span><br>
+   <b>Période :</b> <span th:text="${stage.dateDebut + ' au ' + stage.dateFin}"></span> |
+   <b>Statut :</b> <span th:text="${stage.statut}"></span></p>
+
+<h3>Étapes de progression</h3>
+<table class="table table-condensed">
+	<tr><th>Date</th><th>Titre</th><th>Travaux</th><th>%</th><th>Validation</th></tr>
+	<tr th:each="e : ${etapes}">
+		<td th:text="${e.date}"></td><td th:text="${e.titre}"></td><td th:text="${e.description}"></td><td th:text="${e.avancement}"></td>
+		<td>
+			<span class="label label-success" th:if="${e.validee}">Validée</span>
+			<span class="label label-warning" th:unless="${e.validee}">En attente</span>
+			<th:block sec:authorize="hasRole('ENSEIGNANT')">
+				<form style="display:inline" method="post" th:if="${!e.validee}"
+					th:action="@{/stages/{s}/etapes/{e}/valider(s=${stage.id},e=${e.id})}"><button class="btn btn-success btn-xs">Valider</button></form>
+			</th:block>
+		</td>
+	</tr>
+</table>
+<div sec:authorize="hasRole('ETUDIANT')">
+	<form class="form-inline" method="post" th:action="@{/stages/{id}/etapes(id=${stage.id})}">
+		<input class="form-control" name="titre" placeholder="Titre" required>
+		<input class="form-control" name="description" placeholder="Travaux réalisés" required>
+		<input class="form-control" name="avancement" type="number" min="0" max="100" placeholder="%" required>
+		<button class="btn btn-primary">Déclarer l'avancement</button>
+	</form>
+</div>
+
+<h3>Livrables</h3>
+<ul><li th:each="l : ${livrables}"><a th:href="${l.lien}" target="_blank" rel="noopener" th:text="${l.titre}"></a> (<span th:text="${l.dateDepot}"></span>)</li></ul>
+<div sec:authorize="hasRole('ETUDIANT')">
+	<form class="form-inline" method="post" th:action="@{/stages/{id}/livrables(id=${stage.id})}">
+		<input class="form-control" name="titre" placeholder="Titre" required>
+		<input class="form-control" name="lien" type="url" placeholder="https://..." required>
+		<button class="btn btn-primary">Déposer</button>
+	</form>
+</div>
+
+<h3>Observations et recommandations</h3>
+<ul><li th:each="o : ${observations}"><b th:text="${o.type}"></b> (<span th:text="${o.date}"></span>) : <span th:text="${o.contenu}"></span></li></ul>
+<div sec:authorize="hasRole('ENSEIGNANT')">
+	<form class="form-inline" method="post" th:action="@{/stages/{id}/observations(id=${stage.id})}">
+		<select class="form-control" name="type"><option th:each="t : ${types}" th:text="${t}"></option></select>
+		<input class="form-control" name="contenu" placeholder="Contenu" required>
+		<button class="btn btn-primary">Ajouter</button>
+	</form>
+</div>
+
+<h3>Réunions de suivi</h3>
+<table class="table table-condensed">
+	<tr><th>Date</th><th>Objet</th><th>Compte rendu</th><th></th></tr>
+	<tr th:each="r : ${reunions}">
+		<td th:text="${r.date}"></td><td th:text="${r.objet}"></td><td th:text="${r.compteRendu}"></td>
+		<td>
+			<th:block sec:authorize="hasRole('ENSEIGNANT')">
+				<form method="post" th:action="@{/stages/{s}/reunions/{r}/supprimer(s=${stage.id},r=${r.id})}"><button class="btn btn-danger btn-xs">Supprimer</button></form>
+			</th:block>
+		</td>
+	</tr>
+</table>
+<div sec:authorize="hasRole('ENSEIGNANT')">
+	<form class="form-inline" method="post" th:action="@{/stages/{id}/reunions(id=${stage.id})}">
+		<input class="form-control" name="date" type="date" required>
+		<input class="form-control" name="objet" placeholder="Objet" required>
+		<input class="form-control" name="compteRendu" placeholder="Compte rendu">
+		<button class="btn btn-primary">Planifier</button>
+	</form>
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<a class="retour" [routerLink]="auth.a('ADMIN') ? '/stages' : '/accueil'">&larr; Retour</a>
+@if (erreur && !saisie) { <div class="alert alert-danger">{{ erreur }}</div> }
+@if (stage; as s) {
+  <section class="heros">
+    <div>
+      <span class="badge-statut {{ s.statut }}">{{ libelles[s.statut] }}</span>
+      <h2>{{ s.sujet }}</h2>
+      <div class="infos">
+        <span><small>Étudiant</small>{{ s.etudiant }}</span>
+        <span><small>Entreprise</small>{{ s.entreprise }}</span>
+        <span><small>Encadrant</small>{{ s.enseignant ?? 'Non affecté' }}</span>
+        <span><small>Période</small>{{ s.dateDebut | date: 'dd/MM/yyyy' }} – {{ s.dateFin | date: 'dd/MM/yyyy' }}</span>
+      </div>
+    </div>
+    <div class="jauge" [style.--p]="avancement"><span>{{ avancement }} %<small>avancement</small></span></div>
+  </section>
+
+  <div class="entete barre-onglets">
+    <div class="onglets">
+      @for (o of onglets; track o.cle) {
+        <button type="button" [class.actif]="actif === o.cle" (click)="actif = o.cle">{{ o.label }} <span>{{ nombre(o.cle) }}</span></button>
+      }
+    </div>
+    @if (courant.role && auth.a(courant.role)) {
+      <button class="btn btn-primary" (click)="ouvrir()">+ {{ courant.action }}</button>
+    }
+  </div>
+
+  @switch (actif) {
+    @case ('etapes') {
+      <ol class="frise">
+        @for (e of etapes; track e.id; let i = $index) {
+          <li [class.faite]="e.validee" [style.animation-delay.ms]="i * 60">
+            <span class="point">@if (e.validee) { <app-icone nom="valider" /> } @else { {{ i + 1 }} }</span>
+            <div class="carte bloc-etape">
+              <div class="rang-haut">
+                <span><b>{{ e.titre }}</b><small>{{ e.date | date: 'dd/MM/yyyy' }}</small></span>
+                @if (e.validee) { <span class="badge-statut TERMINE">Validée</span> }
+                @else if (auth.a('ENSEIGNANT')) { <button class="btn btn-success btn-xs" (click)="valider(e)" [attr.aria-label]="'Valider ' + e.titre">Valider</button> }
+                @else { <span class="badge-statut ATTENTE">En attente</span> }
+              </div>
+              <p>{{ e.description }}</p>
+              <span class="progres"><span class="piste"><span [style.width.%]="e.avancement"></span></span>{{ e.avancement }} %</span>
+            </div>
+          </li>
+        } @empty { <li class="carte vide-bloc">Aucune étape déclarée.</li> }
+      </ol>
+    }
+    @case ('livrables') {
+      <div class="fiches">
+        @for (l of livrables; track l.id; let i = $index) {
+          <a class="carte fiche" [href]="l.lien" target="_blank" rel="noopener" [style.animation-delay.ms]="i * 60">
+            <span class="fiche-haut">
+              <span class="picto-doux"><app-icone nom="livrables" /></span>
+              <span><b>{{ l.titre }}</b><small>Déposé le {{ l.dateDepot | date: 'dd/MM/yyyy' }}</small></span>
+            </span>
+            <small class="lien-coupe">{{ l.lien }}</small>
+          </a>
+        } @empty { <p class="carte vide-bloc">Aucun livrable déposé.</p> }
+      </div>
+    }
+    @case ('observations') {
+      @for (o of observations; track o.id; let i = $index) {
+        <blockquote class="carte avis {{ o.type }}" [style.animation-delay.ms]="i * 60">{{ o.contenu }}
+          <small>{{ o.type === 'OBSERVATION' ? 'Observation' : 'Recommandation' }} du {{ o.date | date: 'dd/MM/yyyy' }}</small></blockquote>
+      } @empty { <p class="carte vide-bloc">Aucune observation pour le moment.</p> }
+    }
+    @case ('reunions') {
+      @for (r of reunions; track r.id; let i = $index) {
+        <div class="carte reunion ligne" [style.animation-delay.ms]="i * 60">
+          <span class="jour"><b>{{ r.date | date: 'dd' }}</b>{{ r.date | date: 'MM/yy' }}</span>
+          <span class="etire"><b>{{ r.objet }}</b><small>{{ r.compteRendu || 'Pas de compte rendu' }}</small></span>
+          <span class="badge-statut {{ r.date >= jour ? 'EN_COURS' : 'TERMINE' }}">{{ r.date >= jour ? 'À venir' : 'Passée' }}</span>
+          @if (auth.a('ENSEIGNANT')) {
+            <button class="icone-btn danger" (click)="annuler(r)" title="Supprimer" [attr.aria-label]="'Supprimer la réunion ' + r.objet"><app-icone nom="supprimer" /></button>
+          }
+        </div>
+      } @empty { <p class="carte vide-bloc">Aucune réunion planifiée.</p> }
+    }
+  }
+}
+
+@if (saisie) {
+  <div class="voile" (click)="saisie = false"></div>
+  <div class="tiroir" role="dialog" aria-modal="true" [attr.aria-label]="courant.action">
+    <h3>{{ courant.action }}</h3>
+    @if (erreur) { <div class="alert alert-danger">{{ erreur }}</div> }
+    <form #f="ngForm" (ngSubmit)="ajouter(f)">
+      @switch (actif) {
+        @case ('etapes') {
+          <div class="form-group"><label for="titre">Titre</label><input id="titre" class="form-control" name="titre" ngModel required></div>
+          <div class="form-group"><label for="description">Travaux réalisés</label><textarea id="description" class="form-control" name="description" rows="4" maxlength="2000" ngModel required></textarea></div>
+          <div class="form-group"><label for="avancement">Avancement global : {{ curseur }} %</label><input id="avancement" type="range" min="0" max="100" step="5" name="avancement" [(ngModel)]="curseur"></div>
+        }
+        @case ('livrables') {
+          <div class="form-group"><label for="titre">Titre</label><input id="titre" class="form-control" name="titre" ngModel required></div>
+          <div class="form-group"><label for="lien">Lien</label><input id="lien" class="form-control" name="lien" type="url" ngModel required pattern="https?://.+" placeholder="https://..."></div>
+        }
+        @case ('observations') {
+          <div class="form-group"><label for="type">Type</label>
+            <select id="type" class="form-control" name="type" ngModel="OBSERVATION">
+              <option value="OBSERVATION">Observation</option><option value="RECOMMANDATION">Recommandation</option>
+            </select></div>
+          <div class="form-group"><label for="contenu">Contenu</label><textarea id="contenu" class="form-control" name="contenu" rows="5" maxlength="2000" ngModel required></textarea></div>
+        }
+        @case ('reunions') {
+          <div class="form-group"><label for="date">Date</label><input id="date" class="form-control" name="date" type="date" ngModel required></div>
+          <div class="form-group"><label for="objet">Objet</label><input id="objet" class="form-control" name="objet" ngModel required></div>
+          <div class="form-group"><label for="compteRendu">Compte rendu (facultatif)</label><textarea id="compteRendu" class="form-control" name="compteRendu" rows="4" maxlength="2000" ngModel></textarea></div>
+        }
+      }
+      <div class="pied">
+        <button class="btn btn-primary" [disabled]="f.invalid">Enregistrer</button>
+        <button type="button" class="btn btn-default" (click)="saisie = false">Annuler</button>
+      </div>
+    </form>
+  </div>
+}

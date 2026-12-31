@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout}">
+<body>
+<div layout:fragment="contenu">
+<h2>Entreprise</h2>
+<form method="post" th:action="@{/admin/entreprises}" th:object="${entreprise}">
+	<input type="hidden" th:field="*{id}">
+	<div class="form-group"><label>Nom</label>
+		<input type="text" class="form-control" th:field="*{nom}">
+		<span class="text-danger" th:errors="*{nom}"></span></div>
+	<div class="form-group"><label>Adresse</label>
+		<input type="text" class="form-control" th:field="*{adresse}">
+		<span class="text-danger" th:errors="*{adresse}"></span></div>
+	<div class="form-group"><label>Secteur</label>
+		<input type="text" class="form-control" th:field="*{secteur}">
+		<span class="text-danger" th:errors="*{secteur}"></span></div>
+	<div class="form-group"><label>Email de contact</label>
+		<input type="text" class="form-control" th:field="*{emailContact}">
+		<span class="text-danger" th:errors="*{emailContact}"></span></div>
+	<button class="btn btn-primary">Enregistrer</button>
+	<a class="btn btn-default" th:href="@{/admin/entreprises}">Annuler</a>
+</form>
+</div>
+</body>
+</html>

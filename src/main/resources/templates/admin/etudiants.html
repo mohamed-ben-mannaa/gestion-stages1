@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout}">
+<body>
+<div layout:fragment="contenu">
+<h2>Étudiants</h2>
+<a class="btn btn-primary" th:href="@{/admin/etudiants/nouveau}">Ajouter</a>
+<table class="table table-striped">
+	<tr><th>Nom</th><th>Prénom</th><th>Email</th><th>Filière</th><th>Actions</th></tr>
+	<tr th:each="x : ${etudiants}">
+		<td th:text="${x.nom}"></td><td th:text="${x.prenom}"></td><td th:text="${x.email}"></td><td th:text="${x.filiere}"></td>
+		<td>
+			<a class="btn btn-default btn-xs" th:href="@{/admin/etudiants/{id}(id=${x.id})}">Modifier</a>
+			<form style="display:inline" method="post" th:action="@{/admin/etudiants/{id}/supprimer(id=${x.id})}"
+				onsubmit="return confirm('Confirmer la suppression ?')"><button class="btn btn-danger btn-xs">Supprimer</button></form>
+		</td>
+	</tr>
+</table>
+</div>
+</body>
+</html>

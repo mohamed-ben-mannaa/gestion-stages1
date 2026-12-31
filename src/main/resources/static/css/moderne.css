@@ -1,0 +1,40 @@
+/* Tableaux modernes des pages Thymeleaf (chargé après Bootstrap). */
+body { background: #f4f6fb; color: #111827; font-family: "Segoe UI", system-ui, Roboto, sans-serif; }
+h2 { font-weight: 700; letter-spacing: -.02em; }
+
+.table {
+  margin: 18px 0; border-collapse: separate; border-spacing: 0; overflow: hidden; background: #fff;
+  border: 1px solid #e7e9f2; border-radius: 16px; box-shadow: 0 10px 30px -18px rgba(16, 24, 40, .25);
+  animation: monter .4s ease;
+}
+.table > tbody > tr > th {
+  padding: 14px 18px; border: 0; background: #fafbff; color: #6b7280;
+  font-size: 11px; letter-spacing: .07em; text-transform: uppercase;
+}
+.table > tbody > tr > td { padding: 14px 18px; border: 0; border-top: 1px solid #eef0f6; vertical-align: middle; }
+.table > tbody > tr:nth-of-type(odd) { background: transparent; }
+.table > tbody > tr > td { transition: background .2s; }
+.table > tbody > tr:hover > td { background: #f7f7ff; }
+/* Statistiques : le titre est dans la première colonne */
+.table-bordered > tbody > tr > th { width: 60%; border-top: 1px solid #eef0f6; }
+.table-bordered > tbody > tr:first-child > * { border-top: 0; }
+.table-bordered > tbody > tr > td { font-size: 18px; font-weight: 700; }
+
+.btn { border-radius: 10px; font-weight: 600; transition: transform .15s; }
+.btn:hover { transform: translateY(-1px); }
+.btn-xs { padding: 4px 10px; border-radius: 8px; border-color: transparent; }
+.btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); border: 0; }
+.btn-info.btn-xs { background: #eef0ff; color: #4f46e5; }
+.btn-default.btn-xs { background: #f1f3f9; color: #374151; }
+.btn-danger.btn-xs { background: #feecec; color: #b91c1c; }
+.btn-success.btn-xs { background: #d9f8ec; color: #047857; }
+
+.label { padding: 4px 10px; border-radius: 99px; }
+.badge-statut { display: inline-block; padding: 4px 11px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+.EN_COURS { background: #e8eaff; color: #4338ca; }
+.TERMINE { background: #d9f8ec; color: #047857; }
+.ANNULE { background: #feecec; color: #b91c1c; }
+
+@keyframes monter { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+@media (max-width: 760px) { .table { display: block; overflow-x: auto; } }

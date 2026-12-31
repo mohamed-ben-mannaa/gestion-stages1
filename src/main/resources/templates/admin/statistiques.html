@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security" layout:decorate="~{layout}">
+<body>
+<div layout:fragment="contenu">
+<h2>Statistiques des stages</h2>
+<table class="table table-bordered">
+	<tr th:each="e : ${stats}"><th th:text="${e.key}"></th><td th:text="${e.value}"></td></tr>
+</table>
+<h3>Par entreprise</h3>
+<table class="table table-bordered">
+	<tr th:each="e : ${parEntreprise}"><th th:text="${e.key}"></th><td th:text="${e.value}"></td></tr>
+</table>
+</div>
+</body>
+</html>

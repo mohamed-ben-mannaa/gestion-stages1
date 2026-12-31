@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>Connexion</title>
+<link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
+</head>
+<body>
+	<div class="container" style="max-width:400px;margin-top:60px">
+		<h2>Gestion des stages</h2>
+		<div class="alert alert-danger" th:if="${param.error}">Identifiant ou mot de passe incorrect</div>
+		<div class="alert alert-info" th:if="${param.logout}">Vous êtes déconnecté</div>
+		<form method="post" th:action="@{/login}">
+			<div class="form-group"><label>Utilisateur (email)</label><input class="form-control" name="username" required></div>
+			<div class="form-group"><label>Mot de passe</label><input class="form-control" type="password" name="password" required></div>
+			<button class="btn btn-primary">Se connecter</button>
+		</form>
+		<p><a href="http://localhost:4200">Interface Angular (API REST)</a></p>
+	</div>
+</body>
+</html>
